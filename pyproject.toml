@@ -1,0 +1,19 @@
+[project]
+name = 'tll-control'
+version = '0.0.0'
+license = 'MIT'
+description = 'TLL Control'
+dependencies = ['typer']
+
+[project.scripts]
+tll-control = "tll_control:app"
+
+[tool.hatch.build]
+include = ["tll_control.py"]
+
+[tool.pytest]
+addopts = ["-v", "--import-mode=importlib"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
