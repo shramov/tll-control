@@ -4,7 +4,6 @@ import asyncio
 import functools
 import logging
 import typer
-from typing import Annotated
 
 from tll.channel import Context
 from tll.asynctll.asyncio import Loop
@@ -69,8 +68,8 @@ async def config_get(mask: str):
 
 @app.callback()
 def main(
-        socket: Annotated[str, typer.Option("-s", "--socket", help="Socket path")],
-        scheme: Annotated[str, typer.Option("--scheme", help="Path to control scheme")] = 'tll/logic/control.yaml',
+        socket: str = typer.Option(..., "-s", "--socket", help="Socket path"),
+        scheme: str = typer.Option('tll/logic/control.yaml', "--scheme", help="Path to control scheme"),
         ):
     common.init(socket, scheme)
 
