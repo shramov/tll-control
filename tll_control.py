@@ -40,8 +40,7 @@ class Common:
         @self.app.command()
         @functools.wraps(f)
         def wrap(*a, **kw):
-            with asyncio.Runner() as runner:
-                runner.run(self._run(f, *a, **kw))
+            asyncio.run(self._run(f, *a, **kw))
 
         return wrap
 
