@@ -65,6 +65,18 @@ async def config_get(mask: str):
             continue
         print(f'{m.key}: {m.value}')
 
+@common.wrap
+async def config_set(key: str, value: str):
+    common.channel.post({'values': [{'key': key, 'value': value}]}, name='ConfigSet')
+    m = await common.channel.recv()
+    if m.msgid == common.channel.scheme['Error'].msgid:
+        m = common.channel.unpack(m)
+        print(f"Failed to set: {m.error}")
+        raise typer.Exit(1)
+    elif m.msgid != common.channel.scheme['Ok'].msgid:
+        print(f"Invalid reply: {m.msgid}")
+        raise typer.Exit(1)
+
 @app.callback()
 def main(
         socket: str = typer.Option(..., "-s", "--socket", help="Socket path"),
