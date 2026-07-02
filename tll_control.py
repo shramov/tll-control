@@ -17,7 +17,8 @@ class Common:
         self.channel = None
         self.app = app
 
-    def init(self, socket, scheme):
+    def init(self, socket, scheme, loglevel):
+        tll.logger.configure({'levels.tll': loglevel})
         self.loop = Loop()
         self.channel = self.loop.Channel(f'tcp://;tll.host.path={socket};tll.host.af=unix', name='client', scheme=f'yaml://{scheme}')
 
@@ -81,11 +82,11 @@ async def config_set(key: str, value: str):
 def main(
         socket: str = typer.Option(..., "-s", "--socket", help="Socket path"),
         scheme: str = typer.Option('tll/logic/control.yaml', "--scheme", help="Path to control scheme"),
+        loglevel: str = typer.Option('warning', "--loglevel", help="log level"),
         ):
-    common.init(socket, scheme)
+    common.init(socket, scheme, loglevel)
 
 if __name__ == '__main__':
     tll.logger.init()
-    tll.logger.configure({'levels.tll': 'warning'})
     logging.basicConfig()
     app()
