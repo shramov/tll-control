@@ -78,6 +78,17 @@ async def config_set(key: str, value: str):
         print(f"Invalid reply: {m.msgid}")
         raise typer.Exit(1)
 
+@common.wrap
+async def state_dump():
+    common.channel.post({}, name='StateDump')
+    while True:
+        m = common.channel.unpack(await common.channel.recv())
+        if m.SCHEME.name == 'StateDumpEnd':
+            break
+        if m.SCHEME.name != 'StateUpdate':
+            continue
+        print(f'{m.channel}: {m.state}')
+
 @app.callback()
 def main(
         socket: str = typer.Option(..., "-s", "--socket", help="Socket path"),
