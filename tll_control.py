@@ -89,6 +89,18 @@ async def state_dump():
             continue
         print(f'{m.channel}: {m.state}')
 
+@common.wrap
+async def set_log_level(prefix: str, level: str, recursive: bool = typer.Option(False, "--recursive", help="Change child log levels")):
+    common.channel.post({'prefix': prefix, 'level': level, 'recursive': 'Yes' if recursive else 'No'}, name='SetLogLevel')
+    m = await common.channel.recv()
+    if m.msgid == common.channel.scheme['Error'].msgid:
+        m = common.channel.unpack(m)
+        print(f"Failed to set: {m.error}")
+        raise typer.Exit(1)
+    elif m.msgid != common.channel.scheme['Ok'].msgid:
+        print(f"Invalid reply: {m.msgid}")
+        raise typer.Exit(1)
+
 @app.callback()
 def main(
         socket: str = typer.Option(..., "-s", "--socket", help="Socket path"),
