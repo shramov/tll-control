@@ -13,12 +13,14 @@ import tll.logger
 app = typer.Typer()
 
 class Common:
-    def __init__(self, app):
-        self.loop = None
-        self.channel = None
+    loop: Loop | None = None
+    channel: Loop.AsyncChannel | None = None
+    app: typer.Typer
+
+    def __init__(self, app: typer.Typer):
         self.app = app
 
-    def init(self, socket, scheme, loglevel):
+    def init(self, socket: str, scheme: str, loglevel: str):
         tll.logger.configure({'levels.tll': loglevel})
         self.loop = Loop()
         self.channel = self.loop.Channel(f'tcp://;tll.host.path={socket};tll.host.af=unix', name='client', scheme=f'yaml://{scheme}')
