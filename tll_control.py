@@ -3,6 +3,7 @@
 import asyncio
 import functools
 import logging
+import sys
 import typer
 
 from tll.channel import Context
@@ -31,7 +32,11 @@ class Common:
     async def _run(self, f, *a, **kw):
         async with self.loop:
             try:
-                await self.open()
+                try:
+                    await self.open()
+                except Exception as e:
+                    print("Failed to open channel", file=sys.stderr)
+                    raise typer.Exit(1)
                 return await f(*a, **kw)
             except TimeoutError:
                 print("Timeout waiting for reply")
