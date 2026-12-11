@@ -5,8 +5,10 @@ import functools
 import logging
 import sys
 import typer
+from typing import Annotated
 
 from tll.channel import Context
+from tll.config import Config
 from tll.asynctll.asyncio import Loop
 import tll.logger
 
@@ -76,8 +78,25 @@ async def config_get(mask: str):
         print(f'{m.key}: {m.value}')
 
 @common.wrap
-async def config_set(key: str, value: str):
-    common.channel.post({'values': [{'key': key, 'value': value}]}, name='ConfigSet')
+async def config_set(
+        key: Annotated[str | None, typer.Argument()] = None,
+        value: Annotated[str | None, typer.Argument()] = None,
+        config: str | None = typer.Option(None, "-c", "--config", help="YAML config with values to send")):
+    values = []
+    if config is not None:
+        try:
+            cfg = Config.load_data('yaml', config)
+            values = [{'key': k, 'value': v} for (k, v) in cfg.browse('**')]
+        except:
+            print(f'Invalid yaml config: {config}')
+            raise typer.Exit(1)
+    else:
+        if key is None or value is None:
+            print(f'Required both key and value')
+            raise typer.Exit(1)
+        values = [{'key': key, 'value': value}]
+
+    common.channel.post({'values': values}, name='ConfigSet')
     m = await common.channel.recv()
     if m.msgid == common.channel.scheme['Error'].msgid:
         m = common.channel.unpack(m)
