@@ -23,7 +23,9 @@ class Common:
     def init(self, socket: str, scheme: str, loglevel: str):
         tll.logger.configure({'levels.tll': loglevel})
         self.loop = Loop()
-        self.channel = self.loop.Channel(f'tcp://;tll.host.path={socket};tll.host.af=unix', name='client', scheme=f'yaml://{scheme}')
+        if '://' not in scheme:
+            scheme = 'yaml://' + scheme
+        self.channel = self.loop.Channel(f'tcp://;tll.host.path={socket};tll.host.af=unix', name='client', scheme=scheme)
 
     async def open(self):
         self.channel.open()
